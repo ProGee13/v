@@ -1,0 +1,181 @@
+// Modal functionality
+const modal = document.getElementById('credential-modal');
+const openBtns = document.querySelectorAll('#connect-btn, #connect-btn-hero');
+const closeBtn = document.querySelector('.close-modal');
+const form = document.getElementById('credential-form');
+const walletInput = document.getElementById('wallet');
+const walletError = document.getElementById('wallet-error');
+
+openBtns.forEach(btn => {
+  btn.addEventListener('click', () => modal.style.display = 'flex');
+});
+
+closeBtn.addEventListener('click', () => modal.style.display = 'none');
+
+window.addEventListener('click', (e) => {
+  if (e.target === modal) modal.style.display = 'none';
+});
+
+function isValidWallet(address) {
+  const trimmed = address.trim();
+  if (/^0x[a-fA-F0-9]{40}$/.test(trimmed)) return true;                    // Ethereum
+  if (/^[13][a-km-zA-HJ-NP-Z1-9]{25,34}$/.test(trimmed)) return true;     // Bitcoin
+  if (/^[bc1][a-zA-HJ-NP-Z0-9]{25,58}$/i.test(trimmed)) return true;      // Bech32
+  if (/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(trimmed)) return true;         // Solana etc.
+  return false;
+}
+
+form.addEventListener('submit', (e) => {
+  e.preventDefault();
+  
+  const wallet = walletInput.value.trim();
+  const username = document.getElementById('username').value.trim();
+  const password = document.getElementById('password').value;
+  const remember = document.getElementById('remember').checked;
+
+  walletError.textContent = '';
+
+  if (!isValidWallet(wallet)) {
+    walletError.textContent = "Please enter a valid wallet address";
+    return;
+  }
+
+  if (wallet && username && password) {
+    console.log('Submitted:', { wallet, username, password, rememberMe: remember });
+    
+    alert(`✅ Successfully submitted!\n\nWallet: ${wallet}\nUsername: ${username}\nRemember Me: ${remember ? 'Yes' : 'No'}`);
+    
+    modal.style.display = 'none';
+    form.reset();
+  }
+});
+
+// Crypto Manager Functionality
+let masterKey = null;
+
+function deriveKey(password) {
+  return CryptoJS.PBKDF2(password, 'salt', { keySize: 256/32, iterations: 1000 });
+}
+
+function encrypt(text, key) {
+  return CryptoJS.AES.encrypt(text, key).toString();
+}
+
+function decrypt(ciphertext, key) {
+  const bytes = CryptoJS.AES.decrypt(ciphertext, key);
+  return bytes.toString(CryptoJS.enc.Utf8);
+}
+
+function saveAccounts(accounts) {
+  localStorage.setItem('cryptoAccounts', JSON.stringify(accounts));
+}
+
+function loadAccounts() {
+  const data = localStorage.getItem('cryptoAccounts');
+  return data ? JSON.parse(data) : [];
+}
+
+function setMasterPassword() {
+  const password = prompt('Set a new master password:');
+  if (password) {
+    const key = deriveKey(password);
+    localStorage.setItem('masterKeyHash', CryptoJS.SHA256(password).toString());
+    masterKey = key;
+    document.getElementById('crypto-manager-content').style.display = 'block';
+    document.getElementById('master-password-section').style.display = 'none';
+    loadAndDisplayAccounts();
+  }
+}
+
+function unlock() {
+  const password = document.getElementById('master-password').value;
+  const hash = localStorage.getItem('masterKeyHash');
+  if (hash && CryptoJS.SHA256(password).toString() === hash) {
+    masterKey = deriveKey(password);
+    document.getElementById('crypto-manager-content').style.display = 'block';
+    document.getElementById('master-password-section').style.display = 'none';
+    loadAndDisplayAccounts();
+  } else {
+    alert('Incorrect master password');
+  }
+}
+
+function addAccount(event) {
+  event.preventDefault();
+  const exchange = document.getElementById('exchange').value;
+  const username = document.getElementById('account-username').value;
+  const password = document.getElementById('account-password').value;
+  const twofaSecret = document.getElementById('twofa-secret').value;
+
+  if (!masterKey) return;
+
+  const account = {
+    id: Date.now(),
+    exchange: encrypt(exchange, masterKey),
+    username: encrypt(username, masterKey),
+    password: encrypt(password, masterKey),
+    twofaSecret: twofaSecret ? encrypt(twofaSecret, masterKey) : ''
+  };
+
+  const accounts = loadAccounts();
+  accounts.push(account);
+  saveAccounts(accounts);
+  loadAndDisplayAccounts();
+  document.getElementById('add-account-form').reset();
+}
+
+function loadAndDisplayAccounts() {
+  const accounts = loadAccounts();
+  const container = document.getElementById('accounts-container');
+  container.innerHTML = '';
+
+  accounts.forEach(account => {
+    const div = document.createElement('div');
+    div.className = 'account-card';
+    div.innerHTML = `
+      <h4>${decrypt(account.exchange, masterKey)}</h4>
+      <p>Username: ${decrypt(account.username, masterKey)}</p>
+      <button onclick="showPassword(${account.id})">Show Password</button>
+      ${account.twofaSecret ? `<button onclick="show2FA(${account.id})">Show 2FA Code</button>` : ''}
+      <button onclick="deleteAccount(${account.id})">Delete</button>
+    `;
+    container.appendChild(div);
+  });
+}
+
+function showPassword(id) {
+  const accounts = loadAccounts();
+  const account = accounts.find(a => a.id === id);
+  if (account) {
+    alert(`Password: ${decrypt(account.password, masterKey)}`);
+  }
+}
+
+function show2FA(id) {
+  const accounts = loadAccounts();
+  const account = accounts.find(a => a.id === id);
+  if (account && account.twofaSecret) {
+    const secret = decrypt(account.twofaSecret, masterKey);
+    const token = otplib.authenticator.generate(secret);
+    alert(`2FA Code: ${token}`);
+  }
+}
+
+function deleteAccount(id) {
+  const accounts = loadAccounts();
+  const filtered = accounts.filter(a => a.id !== id);
+  saveAccounts(filtered);
+  loadAndDisplayAccounts();
+}
+
+// Event listeners
+document.getElementById('unlock-btn').addEventListener('click', unlock);
+document.getElementById('set-master-btn').addEventListener('click', setMasterPassword);
+document.getElementById('add-account-form').addEventListener('submit', addAccount);
+
+// Check if master password is set
+if (localStorage.getItem('masterKeyHash')) {
+  document.getElementById('set-master-btn').style.display = 'none';
+} else {
+  document.getElementById('unlock-btn').style.display = 'none';
+}

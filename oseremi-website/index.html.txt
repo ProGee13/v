@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Oseremi - Portfolio</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/otplib/12.0.1/otplib.min.js"></script>
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="container">
+      <h2 class="logo">Oseremi</h2>
+      <ul class="nav-links">
+        <li><a href="#home">Home</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#skills">Skills</a></li>
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#crypto-manager">Crypto Manager</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+      <button id="connect-btn" class="btn primary">Connect Wallet & Login</button>
+      <button class="mobile-menu">☰</button>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section id="home" class="hero">
+    <div class="container">
+      <h1>Hi, I'm <span class="highlight">Oseremi</span></h1>
+      <p class="subtitle">A passionate developer & designer from Ibadan, Nigeria</p>
+      <p class="description">I build beautiful and functional websites and applications that solve real problems.</p>
+      <div class="cta-buttons">
+        <a href="#projects" class="btn secondary">View My Projects</a>
+        <button id="connect-btn-hero" class="btn primary">Connect Wallet & Login</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- About Section -->
+  <section id="about" class="section">
+    <div class="container">
+      <h2>About Me</h2>
+      <div class="about-content">
+        <p>I'm a creative developer based in Ibadan, Oyo State. I love turning ideas into reality using modern technologies.</p>
+        <p>With strong focus on clean code and beautiful user interfaces, I create digital experiences that users love.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Skills Section -->
+  <section id="skills" class="section">
+    <div class="container">
+      <h2>Skills</h2>
+      <div class="skills-grid">
+        <div class="skill-card">HTML5 & CSS3</div>
+        <div class="skill-card">JavaScript</div>
+        <div class="skill-card">React</div>
+        <div class="skill-card">Python</div>
+        <div class="skill-card">Tailwind CSS</div>
+        <div class="skill-card">Git & GitHub</div>
+        <div class="skill-card">UI/UX Design</div>
+        <div class="skill-card">Web3 & Blockchain</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Projects Section -->
+  <section id="projects" class="section">
+    <div class="container">
+      <h2>Featured Projects</h2>
+      <div class="projects-grid">
+        <div class="project-card">
+          <h3>Project One</h3>
+          <p>Modern e-commerce platform with wallet integration.</p>
+          <a href="#" class="project-link">View Project →</a>
+        </div>
+        <div class="project-card">
+          <h3>Project Two</h3>
+          <p>Real-time task management application.</p>
+          <a href="#" class="project-link">View Project →</a>
+        </div>
+        <div class="project-card">
+          <h3>Project Three</h3>
+          <p>Personal finance tracker with crypto support.</p>
+          <a href="#" class="project-link">View Project →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Crypto Manager Section -->
+  <section id="crypto-manager" class="section">
+    <div class="container">
+      <h2>Crypto Account Manager</h2>
+      <p>Securely manage your cryptocurrency exchange accounts and 2FA codes.</p>
+      <div id="master-password-section">
+        <input type="password" id="master-password" placeholder="Enter Master Password">
+        <button id="unlock-btn" class="btn primary">Unlock</button>
+        <button id="set-master-btn" class="btn secondary">Set Master Password</button>
+      </div>
+      <div id="crypto-manager-content" style="display: none;">
+        <form id="add-account-form">
+          <h3>Add New Account</h3>
+          <input type="text" id="exchange" placeholder="Exchange Name (e.g., Binance)" required>
+          <input type="text" id="account-username" placeholder="Username/Email" required>
+          <input type="password" id="account-password" placeholder="Password" required>
+          <input type="text" id="twofa-secret" placeholder="2FA Secret (optional)">
+          <button type="submit" class="btn primary">Add Account</button>
+        </form>
+        <div id="accounts-list">
+          <h3>Your Accounts</h3>
+          <div id="accounts-container"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact Section -->
+  <section id="contact" class="section">
+    <div class="container">
+      <h2>Get In Touch</h2>
+      <p class="contact-text">I'm always open to discussing new opportunities and interesting projects.</p>
+      <a href="mailto:your.email@example.com" class="btn secondary">Send me an Email</a>
+    </div>
+  </section>
+
+  <!-- Credential Modal -->
+  <div id="credential-modal" class="modal">
+    <div class="modal-content">
+      <span class="close-modal">&times;</span>
+      <h2>Connect Wallet & Login</h2>
+      <p class="modal-subtitle">Enter your details to continue</p>
+      
+      <form id="credential-form">
+        <div class="form-group">
+          <label for="wallet">Cryptocurrency Wallet Address</label>
+          <input type="text" id="wallet" placeholder="e.g. 0x1234... or bc1q..." required>
+          <span id="wallet-error" class="error"></span>
+        </div>
+        
+        <div class="form-group">
+          <label for="username">Username</label>
+          <input type="text" id="username" placeholder="Enter your username" required>
+        </div>
+        
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" placeholder="Enter your password" required>
+        </div>
+
+        <div class="checkbox-group">
+          <input type="checkbox" id="remember">
+          <label for="remember">Remember Me</label>
+        </div>
+        
+        <button type="submit" class="btn primary full-width">Submit</button>
+      </form>
+      
+      <p class="warning">⚠️ This is a demo only. Never share your private keys or seed phrases.</p>
+    </div>
+  </div>
+
+  <footer>
+    <div class="container">
+      <p>&copy; 2026 Oseremi. Built with passion in Ibadan, Nigeria.</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
